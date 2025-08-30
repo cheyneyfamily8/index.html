@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Checklist App</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+max-width: 600px;
+margin: 20px auto;
+padding: 20px;
+background-color: #f4f4f4;
+border: 1px solid #ddd;
+border-radius: 8px;
+}
+h1 {
+text-align: center;
+}
+.checklist-item {
+margin-bottom: 10px;
+}
+.sub-checklist {
+margin-left: 20px;
+display: none;
+}
+textarea {
+width: 100%;
+height: 100px;
+margin: 10px 0;
+padding: 10px;
+border: 1px solid #ccc;
+border-radius: 4px;
+}
+button {
+display: block;
+width: 100%;
+padding: 10px;
+background-color: #4CAF50;
+color: white;
+border: none;
+border-radius: 4px;
+cursor: pointer;
+}
+button:hover {
+background-color: #45a049;
+}
+#status {
+text-align: center;
+margin-top: 20px;
+font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1>Trading Checklist</h1>
+<div id="checklist"></div>
+<label for="notes">Additional Notes:</label>
+<textarea id="notes" placeholder="Enter any notes about the trade..."></textarea>
+<button onclick="checkCompletion()">Verify Checklist</button>
+<div id="status"></div>
+
+<script>
+console.log('Script starting...');
+const checklistItems = ["Key Level", "FEDS", "Failed 2", "OR New High", "SMT"];
+const keyLevelOptions = ["POC", "BF", "PDH", "PDL", "Settlement", "FVG"];
+
+// Generate checklist
+const checklistContainer = document.getElementById('checklist');
+if (!checklistContainer) {
+console.error('Checklist container not found!');
+return;
+}
+checklistItems.forEach((item, index) => {
+console.log(`Generating item: ${item}`);
+const div = document.createElement('div');
+div.className = 'checklist-item';
+div.innerHTML = `
+<input type="checkbox" id="item${index}" onchange="toggleKeyLevelOptions(${index})">
+<label for="item${index}">${item}</label>
+`;
+if (index === 0) {
+const subDiv = document.createElement('div');
+subDiv.id = 'keyLevelOptions';
+subDiv.className = 'sub-checklist';
+keyLevelOptions.forEach((option, subIndex) => {
+console.log(`Generating sub-item: ${option}`);
+const subItem = document.createElement('div');
+subItem.innerHTML = `
+<input type="checkbox" id="keyLevel${subIndex}">
+<label for="keyLevel${subIndex}">${option}</label>
+`;
+subDiv.appendChild(subItem);
+});
+div.appendChild(subDiv);
+}
+checklistContainer.appendChild(div);
+});
+console.log('Checklist generated successfully!');
+
+// Toggle key level options
+function toggleKeyLevelOptions(index) {
+if (index === 0) {
+const keyLevelOptionsDiv = document.getElementById('keyLevelOptions');
+const keyLevelCheckbox = document.getElementById('item0');
+if (keyLevelOptionsDiv && keyLevelCheckbox) {
+keyLevelOptionsDiv.style.display = keyLevelCheckbox.checked ? 'block' : 'none';
+}
+}
+}
+
+// Check completion
+function checkCompletion() {
+console.log('Checking completion...');
+const checkboxes = document.querySelectorAll('#checklist > .checklist-item > input[type="checkbox"]');
+const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+const status = document.getElementById('status');
+if (allChecked) {
+status.textContent = 'All criteria met: Ready to trade!';
+status.style.color = 'green';
+} else {
+status.textContent = 'Criteria not fully met. Review the checklist.';
+status.style.color = 'red';
+}
+}
+</script>
+</body>
+</html>
